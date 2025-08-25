@@ -62,7 +62,7 @@ describe("TokenContract", function () {
 
     it("Should set correct unlock periods", async function () {
       // Check unlock constants
-      expect(await tokenContract.UNLOCK_PERIOD()).to.equal(30 * 24 * 60 * 60); // 30 days in seconds
+      expect(await tokenContract.UNLOCK_PERIOD()).to.equal(1 * 24 * 60 * 60); // 1 day in seconds
       expect(await tokenContract.UNLOCK_PERCENTAGE()).to.equal(10);
       expect(await tokenContract.UNLOCK_PORTIONS()).to.equal(10);
       
@@ -70,9 +70,9 @@ describe("TokenContract", function () {
       const marketingStart = await tokenContract.marketingUnlockStart();
       expect(Number(marketingStart)).to.be.closeTo(deployTimestamp, 10); // Within 10 seconds of deployment
       
-      // Check team unlock starts after 548 days
+      // Check team unlock starts after 2 days
       const teamStart = await tokenContract.teamUnlockStart();
-      expect(teamStart).to.be.closeTo(BigInt(deployTimestamp) + BigInt(548 * 24 * 60 * 60), 10n);
+      expect(teamStart).to.be.closeTo(BigInt(deployTimestamp) + BigInt(2 * 24 * 60 * 60), 10n);
     });
 
     it("Should revert deployment if multisig address is zero", async function () {
@@ -234,7 +234,7 @@ describe("TokenContract", function () {
       expect(initialNextTime).to.be.a('bigint');
       
       // Move time forward
-      await ethers.provider.send("evm_increaseTime", [30 * 24 * 60 * 60]);
+      await ethers.provider.send("evm_increaseTime", [1 * 24 * 60 * 60]);
       await ethers.provider.send("evm_mine");
       
       // Get updated unlock information

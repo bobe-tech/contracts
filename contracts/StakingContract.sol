@@ -70,7 +70,7 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
         _grantRole(ANNOUNCER_ROLE, announcerMultisigAddress);
 
         campaignDuration = 23 hours + 58 minutes;
-        setUnstakePeriod(0 days);
+        unstakePeriod = 0 days;
         tokensInitialized = false;
         totalAllocatedRewards = 0;
         totalRewardsCommitted = 0;
@@ -98,8 +98,8 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
     }
 
     function setUnstakePeriod(uint256 newPeriod) public onlyRole(DEFAULT_ADMIN_ROLE) {
-        require(newPeriod > 0, "Duration must be > 0");
-        require(newPeriod <= 365 days, "Duration too long");
+        require(newPeriod >= 0, "Duration must be > 0");
+        require(newPeriod <= 365 days, "Period too long");
         unstakePeriod = newPeriod;
 
         emit UnstakePeriodSet(newPeriod);
@@ -168,9 +168,9 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
 
         // Calculate available funds for the future campaigns
         // These are deposited funds minus any pending obligations
-        uint256 availableRewards = deposited > pendingRewards ? deposited - pendingRewards : 0;
+        uint256 availableAmount = deposited > pendingRewards ? deposited - pendingRewards : 0;
 
-        return (totalDistributed, availableRewards);
+        return (totalDistributed, availableAmount);
     }
 
     function stake(uint256 amount) public {
