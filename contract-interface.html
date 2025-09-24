@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contract Interface - BOBE</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .function-card {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .function-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .spinner-border {
+            width: 1rem;
+            height: 1rem;
+            border-width: 0.15em;
+        }
+
+        .result-display {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .error-display {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .network-badge {
+            background: #28a745;
+            color: white;
+            padding: 0.5em 1em;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .address-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            background: #e9ecef;
+            padding: 0.3em 0.6em;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .nav-tabs .nav-link {
+            color: #495057;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #495057;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Загрузка...</span>
+            </div>
+            <p class="mt-3 text-white">Обработка транзакции...</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-box"></i> BOBE Contract Interface
+            </span>
+            <div class="d-flex align-items-center">
+                <span id="networkDisplay" class="network-badge me-3">
+                    <i class="bi bi-globe"></i> Not Connected
+                </span>
+                <span id="connectedAddress" class="text-white me-3" style="display: none;">
+                    <i class="bi bi-wallet2"></i> <span id="addressText"></span>
+                    <button id="switchAccountBtn" class="btn btn-sm btn-outline-light ms-2" onclick="switchAccount()">
+                        <i class="bi bi-arrow-repeat"></i> Switch
+                    </button>
+                </span>
+                <button id="connectBtn" class="btn btn-light">
+                    <i class="bi bi-wallet2"></i> Connect Wallet
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mt-4">
+        <!-- Account Info -->
+        <div id="accountInfo" class="card shadow-sm mb-4" style="display: none;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-1">Connected Account</h6>
+                        <div class="address-display" id="accountAddress">-</div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h6 class="text-muted mb-1">Balance</h6>
+                        <div class="h5 mb-0 text-primary" id="accountBalance">0 BNB</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network and Contract Selection -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Network</label>
+                        <select id="networkSelect" class="form-select">
+                            <option value="97">BSC Testnet</option>
+                            <option value="56">BSC Mainnet</option>
+                            <option value="31337">Hardhat (Local)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Contract</label>
+                        <select id="contractSelect" class="form-select">
+                            <option value="">Select a contract...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Contract Address</label>
+                        <div class="address-display w-100 text-truncate" id="contractAddress">Not selected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contract Interface -->
+        <div id="contractInterface" class="card shadow-sm" style="display: none;">
+            <div class="card-header bg-light">
+                <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#readTab" role="tab">
+                            <i class="bi bi-eye"></i> Read Contract
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#writeTab" role="tab">
+                            <i class="bi bi-pencil"></i> Write Contract
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="readTab" role="tabpanel">
+                        <div id="readFunctions">
+                            <!-- Read functions will be generated here -->
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="writeTab" role="tabpanel">
+                        <div id="writeFunctions">
+                            <!-- Write functions will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Web3.js version 1.x for better compatibility -->
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+    
+    <script>
+    // Wait for all scripts to load
+    window.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM Content Loaded');
+    });
+    </script>
+    
+    <script>
+        // Global variables
+        let web3;
+        let currentAccount;
+        let currentNetwork;
+        let contracts = {};
+        let currentContract;
+        let currentContractInstance;
+
+        // Network configurations
+        const networks = {
+            '56': {
+                name: 'BSC Mainnet',
+                rpc: 'https://bsc-dataseed.binance.org/',
+                explorer: 'https://bscscan.com',
+                deploymentPath: 'mainnet'
+            },
+            '97': {
+                name: 'BSC Testnet',
+                rpc: 'https://data-seed-prebsc-1-s1.binance.org:8545/',
+                explorer: 'https://testnet.bscscan.com',
+                deploymentPath: 'bscTestnet'
+            },
+            '31337': {
+                name: 'Hardhat',
+                rpc: 'http://127.0.0.1:8545/',
+                explorer: '',
+                deploymentPath: 'hardhat'
+            }
+        };
+
+        // Initialize - try multiple events to ensure initialization
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            // DOM is already loaded
+            setTimeout(init, 100); // Small delay to ensure everything is ready
+        }
+        
+        window.addEventListener('load', init);
+
+        async function init() {
+            // Prevent multiple initializations
+            if (window.web3Initialized) return;
+            window.web3Initialized = true;
+            console.log('Initializing Web3...');
+            
+            // Wait for MetaMask to be available
+            await waitForMetaMask();
+            
+            // Check if Web3 has been injected by the browser (MetaMask)
+            if (typeof window.ethereum !== 'undefined') {
+                console.log('MetaMask detected!');
+                
+                try {
+                    // Initialize Web3 with correct syntax for Web3 1.x
+                    if (typeof Web3 !== 'undefined') {
+                        web3 = new Web3(window.ethereum);
+                        console.log('Web3 initialized successfully');
+                    } else {
+                        console.error('Web3 library not loaded');
+                        alert('Web3 library failed to load. Please refresh the page.');
+                        return;
+                    }
+                    
+                    // Listen for account changes
+                    window.ethereum.on('accountsChanged', handleAccountsChanged);
+                    
+                    // Listen for network changes
+                    window.ethereum.on('chainChanged', handleChainChanged);
+                    
+                    // Setup event listeners
+                    const connectBtn = document.getElementById('connectBtn');
+                    if (connectBtn) {
+                        // Remove onclick attribute to avoid conflicts
+                        connectBtn.removeAttribute('onclick');
+                        connectBtn.addEventListener('click', connectWallet);
+                        console.log('Connect button listener attached');
+                    } else {
+                        console.error('Connect button not found!');
+                    }
+                    
+                    // Add switch account button listener
+                    const switchBtn = document.getElementById('switchAccountBtn');
+                    if (switchBtn) {
+                        switchBtn.addEventListener('click', switchAccount);
+                        console.log('Switch account button listener attached');
+                    }
+                    
+                    const networkSelect = document.getElementById('networkSelect');
+                    if (networkSelect) {
+                        networkSelect.addEventListener('change', handleNetworkChange);
+                    }
+                    
+                    const contractSelect = document.getElementById('contractSelect');
+                    if (contractSelect) {
+                        contractSelect.addEventListener('change', handleContractChange);
+                    }
+                    
+                    // Load contracts for default network
+                    await loadContracts('97');
+                    
+                    // Check if already connected
+                    const accounts = await web3.eth.getAccounts();
+                    if (accounts.length > 0) {
+                        console.log('Already connected:', accounts[0]);
+                        currentAccount = accounts[0];
+                        await updateUI();
+                    }
+                } catch (error) {
+                    console.error('Error during initialization:', error);
+                    alert('Error initializing Web3: ' + error.message);
+                }
+            } else {
+                console.log('MetaMask not detected after waiting');
+                console.log('window.ethereum:', window.ethereum);
+                console.log('window.web3:', window.web3);
+                alert('MetaMask not detected. Please make sure MetaMask extension is installed and enabled for this site.');
+            }
+        }
+        
+        // Wait for MetaMask to inject window.ethereum
+        async function waitForMetaMask() {
+            console.log('Waiting for MetaMask...');
+            
+            // If already available, return immediately
+            if (window.ethereum) {
+                console.log('MetaMask already available');
+                return;
+            }
+            
+            // Wait up to 3 seconds for MetaMask to appear
+            let attempts = 0;
+            while (!window.ethereum && attempts < 30) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                attempts++;
+            }
+            
+            if (window.ethereum) {
+                console.log('MetaMask appeared after', attempts * 100, 'ms');
+            } else {
+                console.log('MetaMask not found after 3 seconds');
+            }
+        }
+
+        async function connectWallet() {
+            console.log('Connect wallet button clicked');
+            
+            // Wait for MetaMask if not available
+            if (!window.ethereum) {
+                console.log('MetaMask not immediately available, waiting...');
+                await waitForMetaMask();
+            }
+            
+            if (!window.ethereum) {
+                console.log('MetaMask still not available');
+                console.log('Checking for other Web3 providers...');
+                
+                // Check if user is using a different wallet or browser
+                if (window.web3) {
+                    console.log('Legacy web3 detected');
+                    alert('Please use MetaMask extension for this interface');
+                } else {
+                    alert('MetaMask is not installed or not enabled for this site. Please install MetaMask extension and refresh the page.');
+                }
+                return;
+            }
+            
+            try {
+                // Make sure web3 is initialized
+                if (!web3) {
+                    if (typeof Web3 !== 'undefined') {
+                        web3 = new Web3(window.ethereum);
+                        console.log('Web3 initialized in connectWallet');
+                    } else {
+                        alert('Web3 library not loaded. Please refresh the page.');
+                        return;
+                    }
+                }
+                
+                console.log('Requesting accounts from MetaMask...');
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                console.log('Accounts received:', accounts);
+                
+                if (accounts.length > 0) {
+                    currentAccount = accounts[0];
+                    console.log('Connected to account:', currentAccount);
+                    await updateUI();
+                } else {
+                    console.log('No accounts returned');
+                }
+            } catch (error) {
+                console.error('Error connecting wallet:', error);
+                alert('Failed to connect wallet: ' + error.message);
+            }
+        }
+        
+        async function switchAccount() {
+            console.log('Switch account button clicked');
+            
+            try {
+                // Request account selection from MetaMask
+                // This will open MetaMask popup with account list
+                const accounts = await window.ethereum.request({
+                    method: 'wallet_requestPermissions',
+                    params: [{
+                        eth_accounts: {}
+                    }]
+                }).then(() => 
+                    window.ethereum.request({ method: 'eth_requestAccounts' })
+                );
+                
+                console.log('New accounts received:', accounts);
+                
+                if (accounts.length > 0 && accounts[0] !== currentAccount) {
+                    currentAccount = accounts[0];
+                    console.log('Switched to account:', currentAccount);
+                    await updateUI();
+                } else if (accounts[0] === currentAccount) {
+                    console.log('Same account selected');
+                }
+            } catch (error) {
+                console.error('Error switching account:', error);
+                // User might have cancelled the request
+                if (error.code !== 4001) { // 4001 is user rejection
+                    alert('Failed to switch account: ' + error.message);
+                }
+            }
+        }
+
+        async function handleAccountsChanged(accounts) {
+            if (accounts.length === 0) {
+                currentAccount = null;
+                document.getElementById('accountInfo').style.display = 'none';
+                document.getElementById('connectBtn').style.display = 'block';
+            } else {
+                currentAccount = accounts[0];
+                await updateUI();
+            }
+        }
+
+        async function handleChainChanged(chainId) {
+            currentNetwork = parseInt(chainId, 16).toString();
+            await updateUI();
+            await loadContracts(currentNetwork);
+        }
+
+        async function handleNetworkChange(e) {
+            const selectedNetwork = e.target.value;
+            
+            try {
+                // Try to switch network in MetaMask
+                const chainIdHex = '0x' + parseInt(selectedNetwork).toString(16);
+                
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: chainIdHex }],
+                });
+            } catch (error) {
+                if (error.code === 4902) {
+                    // Network not added to MetaMask
+                    if (selectedNetwork !== '31337') {
+                        const networkConfig = networks[selectedNetwork];
+                        try {
+                            await window.ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [{
+                                    chainId: chainIdHex,
+                                    chainName: networkConfig.name,
+                                    rpcUrls: [networkConfig.rpc],
+                                    blockExplorerUrls: [networkConfig.explorer],
+                                    nativeCurrency: {
+                                        name: 'BNB',
+                                        symbol: 'BNB',
+                                        decimals: 18
+                                    }
+                                }],
+                            });
+                        } catch (addError) {
+                            console.error('Error adding network:', addError);
+                        }
+                    }
+                } else {
+                    console.error('Error switching network:', error);
+                }
+            }
+            
+            await loadContracts(selectedNetwork);
+        }
+
+        async function handleContractChange(e) {
+            const contractName = e.target.value;
+            if (contractName && contracts[contractName]) {
+                currentContract = contracts[contractName];
+                document.getElementById('contractAddress').textContent = currentContract.address;
+                document.getElementById('contractInterface').style.display = 'block';
+                await loadContractInterface();
+            } else {
+                document.getElementById('contractAddress').textContent = 'Not selected';
+                document.getElementById('contractInterface').style.display = 'none';
+            }
+        }
+
+        async function updateUI() {
+            if (currentAccount) {
+                // Update account display in navbar
+                const addressDisplay = currentAccount.substring(0, 6) + '...' + currentAccount.substring(38);
+                document.getElementById('addressText').textContent = addressDisplay;
+                document.getElementById('connectedAddress').style.display = 'inline';
+                document.getElementById('connectBtn').style.display = 'none';
+                
+                // Update account info card
+                document.getElementById('accountInfo').style.display = 'block';
+                document.getElementById('accountAddress').textContent = addressDisplay;
+                
+                // Update balance
+                try {
+                    const balance = await web3.eth.getBalance(currentAccount);
+                    const balanceInBNB = web3.utils.fromWei(balance, 'ether');
+                    document.getElementById('accountBalance').textContent = 
+                        parseFloat(balanceInBNB).toFixed(4) + ' BNB';
+                } catch (error) {
+                    console.error('Error fetching balance:', error);
+                }
+                
+                // Update network
+                const chainId = await web3.eth.getChainId();
+                currentNetwork = chainId.toString();
+                const networkName = networks[currentNetwork]?.name || `Unknown (${currentNetwork})`;
+                document.getElementById('networkDisplay').innerHTML = 
+                    `<i class="bi bi-globe"></i> ${networkName}`;
+                document.getElementById('networkSelect').value = currentNetwork;
+            } else {
+                // Hide account displays when disconnected
+                document.getElementById('connectedAddress').style.display = 'none';
+                document.getElementById('connectBtn').style.display = 'inline-block';
+                document.getElementById('accountInfo').style.display = 'none';
+            }
+        }
+
+        async function loadContracts(networkId) {
+            const networkConfig = networks[networkId];
+            if (!networkConfig) {
+                console.error('Unknown network:', networkId);
+                return;
+            }
+            
+            contracts = {};
+            const contractSelect = document.getElementById('contractSelect');
+            contractSelect.innerHTML = '<option value="">Select a contract...</option>';
+            
+            try {
+                // Load deployed addresses
+                const deploymentPath = `deployments/${networkConfig.deploymentPath}/deployed-addresses.json`;
+                const response = await fetch(deploymentPath);
+                
+                if (response.ok) {
+                    const deployedContracts = await response.json();
+                    
+                    for (const [name, data] of Object.entries(deployedContracts)) {
+                        // Determine the correct path for ABI
+                        let abiPath = `artifacts/contracts/${name}.sol/${name}.json`;
+                        
+                        // Check if it's a mock contract
+                        if (name.startsWith('Mock')) {
+                            abiPath = `artifacts/contracts/mocks/${name}.sol/${name}.json`;
+                        }
+                        
+                        try {
+                            const abiResponse = await fetch(abiPath);
+                            
+                            if (abiResponse.ok) {
+                                const artifact = await abiResponse.json();
+                                contracts[name] = {
+                                    address: data.address,
+                                    abi: artifact.abi,
+                                    data: data
+                                };
+                                
+                                const option = document.createElement('option');
+                                option.value = name;
+                                option.textContent = name;
+                                contractSelect.appendChild(option);
+                            } else {
+                                console.warn(`Could not load ABI for ${name} from ${abiPath}`);
+                            }
+                        } catch (error) {
+                            console.error(`Error loading ABI for ${name}:`, error);
+                        }
+                    }
+                } else {
+                    console.log(`No deployments found for ${networkConfig.name}`);
+                }
+            } catch (error) {
+                console.error('Error loading contracts:', error);
+            }
+        }
+
+        async function loadContractInterface() {
+            if (!currentContract || !currentAccount) return;
+            
+            // Create contract instance
+            currentContractInstance = new web3.eth.Contract(
+                currentContract.abi,
+                currentContract.address
+            );
+            
+            // Separate read and write functions
+            const readFunctions = [];
+            const writeFunctions = [];
+            
+            currentContract.abi.forEach(item => {
+                if (item.type === 'function') {
+                    if (item.stateMutability === 'view' || item.stateMutability === 'pure') {
+                        readFunctions.push(item);
+                    } else {
+                        writeFunctions.push(item);
+                    }
+                }
+            });
+            
+            // Generate UI for read functions
+            generateFunctionUI('readFunctions', readFunctions, false);
+            
+            // Generate UI for write functions
+            generateFunctionUI('writeFunctions', writeFunctions, true);
+        }
+
+        function generateFunctionUI(containerId, functions, isWrite) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            if (functions.length === 0) {
+                container.innerHTML = '<p class="text-secondary">No functions available</p>';
+                return;
+            }
+            
+            functions.forEach((func, index) => {
+                const funcDiv = document.createElement('div');
+                funcDiv.className = 'function-card';
+                
+                const funcName = func.name;
+                const funcId = `${containerId}_${funcName}_${index}`;
+                
+                let html = `
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h6 class="mb-0">
+                            <span class="badge bg-secondary me-2">${index + 1}</span>
+                            ${funcName}
+                        </h6>
+                        ${isWrite ? '<span class="badge bg-warning text-dark">Write</span>' : '<span class="badge bg-info text-dark">Read Only</span>'}
+                    </div>
+                `;
+                
+                // Add input fields for parameters
+                if (func.inputs && func.inputs.length > 0) {
+                    html += '<div class="mb-3">';
+                    func.inputs.forEach((input, inputIndex) => {
+                        const inputId = `${funcId}_input_${inputIndex}`;
+                        const inputType = mapSolidityType(input.type);
+                        html += `
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">
+                                    ${input.name || 'param' + inputIndex} 
+                                    <span class="text-primary">(${input.type})</span>
+                                </label>
+                                <input type="${inputType}" 
+                                       class="form-control form-control-sm" 
+                                       id="${inputId}"
+                                       placeholder="${getPlaceholder(input.type)}"
+                                       data-type="${input.type}">
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                }
+                
+                // Add payable value input for write functions
+                if (isWrite && func.stateMutability === 'payable') {
+                    html += `
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">
+                                Value to send <span class="text-primary">(BNB)</span>
+                            </label>
+                            <input type="number" 
+                                   class="form-control form-control-sm" 
+                                   id="${funcId}_value"
+                                   placeholder="0.0"
+                                   step="0.001">
+                        </div>
+                    `;
+                }
+                
+                // Add execute button
+                html += `
+                    <button class="btn ${isWrite ? 'btn-primary' : 'btn-success'} btn-sm" 
+                            onclick="executeFunction('${funcName}', ${index}, ${isWrite}, '${funcId}')">
+                        ${isWrite ? '<i class="bi bi-send"></i> Write' : '<i class="bi bi-search"></i> Query'}
+                    </button>
+                    <div id="${funcId}_result"></div>
+                `;
+                
+                funcDiv.innerHTML = html;
+                container.appendChild(funcDiv);
+            });
+        }
+
+        function mapSolidityType(type) {
+            if (type.includes('uint') || type.includes('int')) return 'number';
+            if (type === 'bool') return 'checkbox';
+            return 'text';
+        }
+
+        function getPlaceholder(type) {
+            if (type === 'address[]') return '["0x...","0x..."] or 0x...,0x...';
+            if (type === 'address') return '0x...';
+            if (type.includes('uint[]') || type.includes('int[]')) return '[1,2,3] or 1,2,3';
+            if (type.includes('uint') || type.includes('int')) return '0';
+            if (type === 'bool') return 'true/false';
+            if (type === 'string[]') return '["text1","text2"]';
+            if (type === 'string') return 'text';
+            if (type.includes('bytes')) return '0x...';
+            return '';
+        }
+
+        async function executeFunction(funcName, index, isWrite, funcId) {
+            if (!currentContractInstance || !currentAccount) {
+                alert('Please connect your wallet first');
+                return;
+            }
+            
+            const resultDiv = document.getElementById(`${funcId}_result`);
+            resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm text-primary mt-3" role="status"></div>';
+            
+            try {
+                const func = currentContract.abi.find(f => f.name === funcName && f.type === 'function');
+                const args = [];
+                
+                // Collect input values
+                if (func.inputs && func.inputs.length > 0) {
+                    for (let i = 0; i < func.inputs.length; i++) {
+                        const inputEl = document.getElementById(`${funcId}_input_${i}`);
+                        let value = inputEl.value;
+                        
+                        // Convert value based on type
+                        const inputType = inputEl.dataset.type;
+                        
+                        // Handle array types
+                        if (inputType.includes('[]')) {
+                            try {
+                                // Try to parse as JSON array
+                                value = JSON.parse(value);
+                                if (!Array.isArray(value)) {
+                                    throw new Error('Expected an array');
+                                }
+                                
+                                // Validate array elements based on base type
+                                const baseType = inputType.replace('[]', '');
+                                if (baseType === 'address') {
+                                    // Validate each address in the array
+                                    for (let addr of value) {
+                                        if (!web3.utils.isAddress(addr)) {
+                                            throw new Error(`Invalid address in array: ${addr}`);
+                                        }
+                                    }
+                                }
+                            } catch (e) {
+                                // If JSON parse fails, try to parse as comma-separated values
+                                if (value.includes(',')) {
+                                    value = value.split(',').map(v => v.trim());
+                                    
+                                    // Remove quotes if present
+                                    value = value.map(v => {
+                                        if (v.startsWith('"') && v.endsWith('"')) {
+                                            return v.slice(1, -1);
+                                        }
+                                        if (v.startsWith("'") && v.endsWith("'")) {
+                                            return v.slice(1, -1);
+                                        }
+                                        return v;
+                                    });
+                                    
+                                    // Validate addresses if needed
+                                    const baseType = inputType.replace('[]', '');
+                                    if (baseType === 'address') {
+                                        for (let addr of value) {
+                                            if (!web3.utils.isAddress(addr)) {
+                                                throw new Error(`Invalid address in array: ${addr}`);
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    // Single value, wrap in array
+                                    value = [value.trim()];
+                                    
+                                    // Validate if address
+                                    const baseType = inputType.replace('[]', '');
+                                    if (baseType === 'address' && !web3.utils.isAddress(value[0])) {
+                                        throw new Error(`Invalid address: ${value[0]}`);
+                                    }
+                                }
+                            }
+                        } else if (inputType === 'bool') {
+                            value = inputEl.checked;
+                        } else if (inputType.includes('uint') || inputType.includes('int')) {
+                            value = value || '0';
+                        } else if (inputType === 'address') {
+                            if (!web3.utils.isAddress(value)) {
+                                throw new Error(`Invalid address: ${value}`);
+                            }
+                        } else if (inputType.includes('bytes')) {
+                            if (!value.startsWith('0x')) {
+                                value = '0x' + value;
+                            }
+                        }
+                        
+                        args.push(value);
+                    }
+                }
+                
+                let result;
+                
+                if (isWrite) {
+                    // Show loading overlay for write operations
+                    document.getElementById('loadingOverlay').classList.add('show');
+                    
+                    const options = {
+                        from: currentAccount,
+                        gas: 300000
+                    };
+                    
+                    // Add value if payable
+                    if (func.stateMutability === 'payable') {
+                        const valueInput = document.getElementById(`${funcId}_value`);
+                        if (valueInput && valueInput.value) {
+                            options.value = web3.utils.toWei(valueInput.value, 'ether');
+                        }
+                    }
+                    
+                    // Estimate gas
+                    try {
+                        const estimatedGas = await currentContractInstance.methods[funcName](...args).estimateGas(options);
+                        options.gas = Math.floor(estimatedGas * 1.2); // Add 20% buffer
+                    } catch (gasError) {
+                        console.log('Gas estimation failed, using default');
+                    }
+                    
+                    // Execute transaction
+                    const receipt = await currentContractInstance.methods[funcName](...args).send(options);
+                    
+                    document.getElementById('loadingOverlay').classList.remove('show');
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-display">
+                            <strong class="text-success">✓ Transaction Successful</strong><br>
+                            <small>
+                                Hash: ${receipt.transactionHash}<br>
+                                Block: ${receipt.blockNumber}<br>
+                                Gas Used: ${receipt.gasUsed}
+                            </small>
+                        </div>
+                    `;
+                } else {
+                    // Execute read function
+                    result = await currentContractInstance.methods[funcName](...args).call();
+                    
+                    // Format result
+                    let formattedResult = formatResult(result, func.outputs);
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-display">
+                            <strong>Result:</strong><br>
+                            ${formattedResult}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error executing function:', error);
+                document.getElementById('loadingOverlay').classList.remove('show');
+                
+                resultDiv.innerHTML = `
+                    <div class="error-display">
+                        <strong class="text-danger">✗ Error</strong><br>
+                        <small>${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        function formatResult(result, outputs) {
+            if (!outputs || outputs.length === 0) return 'void';
+            
+            if (outputs.length === 1) {
+                const output = outputs[0];
+                return formatValue(result, output.type, output.name);
+            } else {
+                let formatted = '';
+                outputs.forEach((output, index) => {
+                    const value = result[index] !== undefined ? result[index] : result[output.name];
+                    formatted += `${output.name || 'output' + index}: ${formatValue(value, output.type)}<br>`;
+                });
+                return formatted;
+            }
+        }
+
+        function formatValue(value, type, name) {
+            if (value === null || value === undefined) return 'null';
+            
+            // Check for arrays first, before trying to convert to BigInt
+            if (Array.isArray(value)) {
+                return '[' + value.map(v => formatValue(v, type.replace('[]', ''), name)).join(', ') + ']';
+            }
+            
+            if (type === 'address') {
+                return `<span class="address-display">${value}</span>`;
+            } else if (type.includes('uint') || type.includes('int')) {
+                // Check if it's likely a token amount (18 decimals)
+                try {
+                    if (type.includes('256') && BigInt(value) > BigInt(10**15)) {
+                        const inEther = web3.utils.fromWei(value.toString(), 'ether');
+                        return `${value} (${parseFloat(inEther).toFixed(4)} tokens)`;
+                    }
+                } catch (e) {
+                    // If BigInt conversion fails, just return the string value
+                    console.warn('Could not convert to BigInt:', value);
+                }
+                return value.toString();
+            } else if (type === 'bool') {
+                return value ? '<span class="text-success">true</span>' : '<span class="text-danger">false</span>';
+            } else if (type === 'string') {
+                return `"${value}"`;
+            } else if (type.includes('bytes')) {
+                return `<span class="address-display">${value}</span>`;
+            } else {
+                return value.toString();
+            }
+        }
+    </script>
+</body>
+</html>

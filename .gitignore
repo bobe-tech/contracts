@@ -26,6 +26,9 @@ typechain-types/
 .DS_Store
 .claude/
 
+# Deployment files
+deployments/
+
 # Hardhat files
 hardhat.config.js.bak
 

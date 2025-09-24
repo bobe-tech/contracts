@@ -1,0 +1,56 @@
+{
+  "TokenContract": {
+    "address": "0xb205bB55f929b54d887F3F0304e0DfC88815B0d8",
+    "deployedAt": "2025-08-26T12:54:16.979Z",
+    "blockNumber": 63163185,
+    "transactionHash": "0xafe3bb2cf4c76b4f1af2313091a89830aef6ac67eea27fa4109007004072c467",
+    "deployer": "0xB4a11CbD1cED349edaEb6042b90984b6223e7e0A",
+    "constructorArgs": [
+      "0xB4a11CbD1cED349edaEb6042b90984b6223e7e0A"
+    ],
+    "owner": "0x1A6bb0aBD296a401e9d0E55d1F674444c19d7723",
+    "ownershipTransferred": true,
+    "transferredAt": "2025-08-26T13:27:58.582Z",
+    "updatedAt": "2025-08-26T13:27:58.585Z"
+  },
+  "SwapContract": {
+    "address": "0xC084E68447964D2E52b249C7c1FaA46F6359e485",
+    "deployedAt": "2025-08-26T12:56:05.739Z",
+    "blockNumber": null,
+    "transactionHash": null,
+    "isProxy": true,
+    "implementation": "0xCCF6d06d719643651fBcc17EA987859167382203",
+    "proxyAdmin": "0x9b329D04D2949c8972413Aec7641291d27d8DC20",
+    "mainTokenAddress": "0xb205bB55f929b54d887F3F0304e0DfC88815B0d8",
+    "setupCompleted": true,
+    "updatedAt": "2025-08-26T13:39:40.522Z",
+    "admin": "0x1A6bb0aBD296a401e9d0E55d1F674444c19d7723",
+    "funding": "0x93eff0a78fA833407d7FD4E928D5A82a74937097",
+    "rolesTransferred": true,
+    "transferredAt": "2025-08-26T13:39:40.521Z"
+  },
+  "StakingContract": {
+    "address": "0xC0eabDfb8f5D2f4B602955a654777F37c94D7a17",
+    "deployedAt": "2025-08-26T12:56:58.217Z",
+    "blockNumber": null,
+    "transactionHash": null,
+    "isProxy": true,
+    "implementation": "0xE72494E5649cABf4C16074b0B64C7dF43C0eb2e1",
+    "proxyAdmin": "0x30E7003FCd023ffEF3162f286AC5566d59C4De21",
+    "stakingToken": "0xb205bB55f929b54d887F3F0304e0DfC88815B0d8",
+    "rewardsToken": "0x4a3A5C5A549DD5e3429847E778E7cCCD66729bcB",
+    "setupCompleted": true,
+    "updatedAt": "2025-08-26T13:40:07.886Z",
+    "admin": "0x1A6bb0aBD296a401e9d0E55d1F674444c19d7723",
+    "announcer": "0x93C4309Fa360Cda2b23F85554DEF3c13b4Df47AD",
+    "rolesTransferred": true,
+    "transferredAt": "2025-08-26T13:40:07.886Z"
+  },
+  "MockUSDT": {
+    "address": "0xbfcFc34146E70cf67b15D1468d045A6968EA6227",
+    "deployedAt": "2025-08-26T19:19:03.434Z",
+    "blockNumber": 63193927,
+    "transactionHash": "0x4efc6dbf6149017642fc92b5ba3054ba5112953379e88d5ee625e32636853fcd",
+    "deployer": "0xB4a11CbD1cED349edaEb6042b90984b6223e7e0A"
+  }
+}

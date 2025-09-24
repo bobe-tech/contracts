@@ -98,7 +98,7 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
     }
 
     function setUnstakePeriod(uint256 newPeriod) public onlyRole(DEFAULT_ADMIN_ROLE) {
-        require(newPeriod >= 0, "Duration must be > 0");
+        require(newPeriod >= 0, "Period must be >= 0");
         require(newPeriod <= 365 days, "Period too long");
         unstakePeriod = newPeriod;
 

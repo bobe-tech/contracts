@@ -7,10 +7,10 @@ describe("MockUSDT", function () {
   let owner;
   let user1;
   let user2;
-  const INITIAL_SUPPLY = ethers.parseEther("1000000000"); // 1 billion
+  const INITIAL_SUPPLY = ethers.parseEther("1100000000"); // 1.1 billion
   const DEFAULT_FAUCET_AMOUNT = ethers.parseEther("1000"); // 1000 USDT
   const DEFAULT_COOLDOWN_HOURS = 24;
-  const DEFAULT_MAX_CLAIMS = 100;
+  const DEFAULT_MAX_CLAIMS = 10;
 
   beforeEach(async function () {
     // Get signers
@@ -246,7 +246,7 @@ describe("MockUSDT", function () {
       
       await expect(mockUsdt.setMaxClaimsPerAddress(newMaxClaims))
         .to.emit(mockUsdt, "MaxClaimsUpdated")
-        .withArgs(DEFAULT_MAX_CLAIMS, newMaxClaims);
+        .withArgs(10, newMaxClaims);
       
       expect(await mockUsdt.maxClaimsPerAddress()).to.equal(newMaxClaims);
     });

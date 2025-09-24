@@ -7,7 +7,37 @@
     "test": "test"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "serve": "node server.js",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "clean": "hardhat clean",
+    "deploy:mock-usdt:testnet": "hardhat run scripts/deploy/01-deploy-mock-usdt.js --network bscTestnet",
+    "deploy:token:testnet": "hardhat run scripts/deploy/02-deploy-token.js --network bscTestnet",
+    "deploy:swap:testnet": "hardhat run scripts/deploy/03-deploy-swap.js --network bscTestnet",
+    "deploy:staking:testnet": "hardhat run scripts/deploy/04-deploy-staking.js --network bscTestnet",
+    "setup:testnet": "hardhat run scripts/deploy/05-setup-contracts.js --network bscTestnet",
+    "deploy:all:testnet": "npm run deploy:mock-usdt:testnet && npm run deploy:token:testnet && npm run deploy:swap:testnet && npm run deploy:staking:testnet && npm run setup:testnet",
+    "deploy:token:mainnet": "hardhat run scripts/deploy/02-deploy-token.js --network bscMainnet",
+    "deploy:swap:mainnet": "hardhat run scripts/deploy/03-deploy-swap.js --network bscMainnet",
+    "deploy:staking:mainnet": "hardhat run scripts/deploy/04-deploy-staking.js --network bscMainnet",
+    "setup:mainnet": "hardhat run scripts/deploy/05-setup-contracts.js --network bscMainnet",
+    "deploy:all:mainnet": "npm run deploy:token:mainnet && npm run deploy:swap:mainnet && npm run deploy:staking:mainnet && npm run setup:mainnet",
+    "verify:token:testnet": "hardhat run scripts/verify/verify-token.js --network bscTestnet",
+    "verify:swap:testnet": "hardhat run scripts/verify/verify-swap.js --network bscTestnet",
+    "verify:staking:testnet": "hardhat run scripts/verify/verify-staking.js --network bscTestnet",
+    "verify:all:testnet": "hardhat run scripts/verify/verify-all.js --network bscTestnet",
+    "verify:token:mainnet": "hardhat run scripts/verify/verify-token.js --network bscMainnet",
+    "verify:swap:mainnet": "hardhat run scripts/verify/verify-swap.js --network bscMainnet",
+    "verify:staking:mainnet": "hardhat run scripts/verify/verify-staking.js --network bscMainnet",
+    "verify:all:mainnet": "hardhat run scripts/verify/verify-all.js --network bscMainnet",
+    "transfer:token:testnet": "hardhat run scripts/admin/transfer-ownership-token.js --network bscTestnet",
+    "transfer:swap:testnet": "hardhat run scripts/admin/transfer-ownership-swap.js --network bscTestnet",
+    "transfer:staking:testnet": "hardhat run scripts/admin/transfer-ownership-staking.js --network bscTestnet",
+    "transfer:all:testnet": "hardhat run scripts/admin/transfer-all-ownerships.js --network bscTestnet",
+    "transfer:token:mainnet": "hardhat run scripts/admin/transfer-ownership-token.js --network bscMainnet",
+    "transfer:swap:mainnet": "hardhat run scripts/admin/transfer-ownership-swap.js --network bscMainnet",
+    "transfer:staking:mainnet": "hardhat run scripts/admin/transfer-ownership-staking.js --network bscMainnet",
+    "transfer:all:mainnet": "hardhat run scripts/admin/transfer-all-ownerships.js --network bscMainnet"
   },
   "repository": {
     "type": "git",
@@ -23,9 +53,11 @@
   "devDependencies": {
     "@chainlink/contracts": "^1.4.0",
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@nomicfoundation/hardhat-verify": "^2.1.1",
     "@openzeppelin/contracts": "^5.3.0",
     "@openzeppelin/contracts-upgradeable": "^5.3.0",
     "@openzeppelin/hardhat-upgrades": "^3.9.0",
+    "dotenv": "^17.2.1",
     "ethers": "^6.14.3",
     "hardhat": "^2.24.1"
   }

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Interface - BOBE Swap</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #ef5350;
+        }
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #66bb6a;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #42a5f5;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        .code {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .error-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug Interface - Swap Contract</h1>
+        
+        <div class="status">
+            <p>📊 Статус: <span id="connectionStatus">Не подключено</span></p>
+            <p>🔗 Сеть: <span id="networkName">-</span></p>
+            <p>👛 Аккаунт: <span id="accountAddress" class="code">-</span></p>
+        </div>
+
+        <div class="form-group">
+            <label>Адрес контракта SwapContract:</label>
+            <input type="text" id="contractAddress" value="0x5030f7ce6d541a0880c3bcf4649b1e2846ee6b2e" />
+        </div>
+
+        <div class="form-group">
+            <label>Функция для тестирования:</label>
+            <select id="functionName">
+                <option value="swapStableTokens">swapStableTokens</option>
+                <option value="swapAnyTokens">swapAnyTokens</option>
+                <option value="swapNativeToken">swapNativeToken</option>
+            </select>
+        </div>
+
+        <div id="swapStableTokensParams" class="params">
+            <div class="form-group">
+                <label>Адрес токена:</label>
+                <input type="text" id="tokenAddress" value="0xE22c18f8Eb42B2AF0Ce6DcBEeA29Ba71f57391a9" />
+            </div>
+            <div class="form-group">
+                <label>Количество токенов (в wei):</label>
+                <input type="text" id="amountIn" value="10000000000000000000" />
+            </div>
+        </div>
+
+        <button onclick="connectWallet()">🔗 Подключить кошелек</button>
+        <button onclick="checkAllowance()">✅ Проверить Allowance</button>
+        <button onclick="approveTokens()">🔓 Approve токены</button>
+        <button onclick="simulateTransaction()">🧪 Симулировать транзакцию</button>
+        <button onclick="executeTransaction()">🚀 Выполнить транзакцию</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const CONTRACT_ABI = [
+            {
+                "inputs": [{"name": "token", "type": "address"}, {"name": "amountIn", "type": "uint256"}],
+                "name": "swapStableTokens",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "token", "type": "address"}, {"name": "amountIn", "type": "uint256"}, {"name": "swapCalldata", "type": "bytes"}],
+                "name": "swapAnyTokens",
+                "outputs": [],
+                "stateMutability": "payable",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "swapNativeToken",
+                "outputs": [],
+                "stateMutability": "payable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "", "type": "address"}],
+                "name": "allowedStableTokens",
+                "outputs": [{"name": "", "type": "bool"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "mainTokenAddress",
+                "outputs": [{"name": "", "type": "address"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "fundingAddress",
+                "outputs": [{"name": "", "type": "address"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        const ERC20_ABI = [
+            {
+                "inputs": [{"name": "spender", "type": "address"}, {"name": "amount", "type": "uint256"}],
+                "name": "approve",
+                "outputs": [{"name": "", "type": "bool"}],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "owner", "type": "address"}, {"name": "spender", "type": "address"}],
+                "name": "allowance",
+                "outputs": [{"name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "account", "type": "address"}],
+                "name": "balanceOf",
+                "outputs": [{"name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        let provider, signer, contract, account;
+
+        async function connectWallet() {
+            try {
+                if (!window.ethereum) {
+                    showError('MetaMask не установлен!');
+                    return;
+                }
+
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+                account = await signer.getAddress();
+                
+                const network = await provider.getNetwork();
+                
+                document.getElementById('connectionStatus').textContent = '✅ Подключено';
+                document.getElementById('accountAddress').textContent = account;
+                document.getElementById('networkName').textContent = `${network.name} (${network.chainId})`;
+                
+                const contractAddress = document.getElementById('contractAddress').value;
+                contract = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+                
+                showSuccess('Кошелек успешно подключен!');
+            } catch (error) {
+                showError(`Ошибка подключения: ${error.message}`);
+            }
+        }
+
+        async function checkAllowance() {
+            try {
+                if (!signer) {
+                    showError('Сначала подключите кошелек!');
+                    return;
+                }
+
+                const tokenAddress = document.getElementById('tokenAddress').value;
+                const contractAddress = document.getElementById('contractAddress').value;
+                
+                const tokenContract = new ethers.Contract(tokenAddress, ERC20_ABI, signer);
+                
+                const allowance = await tokenContract.allowance(account, contractAddress);
+                const balance = await tokenContract.balanceOf(account);
+                
+                // Проверяем статус токена в контракте
+                const isAllowed = await contract.allowedStableTokens(tokenAddress);
+                const mainToken = await contract.mainTokenAddress();
+                const fundingAddress = await contract.fundingAddress();
+                
+                showInfo(`
+                    <strong>Информация о токене ${tokenAddress}:</strong><br>
+                    💰 Баланс: ${ethers.utils.formatEther(balance)} токенов<br>
+                    ✅ Allowance: ${ethers.utils.formatEther(allowance)} токенов<br>
+                    📋 Токен разрешен в контракте: ${isAllowed ? 'ДА ✅' : 'НЕТ ❌'}<br>
+                    🎯 Main Token: ${mainToken !== '0x0000000000000000000000000000000000000000' ? mainToken : 'НЕ УСТАНОВЛЕН ❌'}<br>
+                    💼 Funding Address: ${fundingAddress}
+                `);
+            } catch (error) {
+                showError(`Ошибка проверки: ${error.message}`);
+            }
+        }
+
+        async function approveTokens() {
+            try {
+                if (!signer) {
+                    showError('Сначала подключите кошелек!');
+                    return;
+                }
+
+                const tokenAddress = document.getElementById('tokenAddress').value;
+                const contractAddress = document.getElementById('contractAddress').value;
+                const amount = document.getElementById('amountIn').value;
+                
+                const tokenContract = new ethers.Contract(tokenAddress, ERC20_ABI, signer);
+                
+                showInfo('Отправка транзакции approve...');
+                const tx = await tokenContract.approve(contractAddress, amount);
+                
+                showInfo(`Транзакция отправлена: ${tx.hash}<br>Ожидание подтверждения...`);
+                await tx.wait();
+                
+                showSuccess(`Approve успешно выполнен!<br>TX: ${tx.hash}`);
+            } catch (error) {
+                showError(`Ошибка approve: ${error.message}`);
+            }
+        }
+
+        async function simulateTransaction() {
+            try {
+                if (!signer) {
+                    showError('Сначала подключите кошелек!');
+                    return;
+                }
+
+                const functionName = document.getElementById('functionName').value;
+                const tokenAddress = document.getElementById('tokenAddress').value;
+                const amountIn = document.getElementById('amountIn').value;
+
+                showInfo('Симуляция транзакции...');
+
+                let result;
+                try {
+                    if (functionName === 'swapStableTokens') {
+                        // Используем callStatic для симуляции
+                        result = await contract.callStatic.swapStableTokens(tokenAddress, amountIn);
+                        showSuccess('Симуляция успешна! Транзакция должна пройти.');
+                    }
+                } catch (simulationError) {
+                    // Парсим ошибку для получения revert reason
+                    const reason = parseRevertReason(simulationError);
+                    showError(`
+                        <strong>❌ Симуляция провалилась!</strong><br>
+                        <strong>Причина (из require):</strong> ${reason}<br>
+                        <div class="error-details">
+                            <strong>Полная ошибка:</strong><br>
+                            ${simulationError.message}
+                        </div>
+                    `);
+                }
+            } catch (error) {
+                showError(`Ошибка симуляции: ${error.message}`);
+            }
+        }
+
+        async function executeTransaction() {
+            try {
+                if (!signer) {
+                    showError('Сначала подключите кошелек!');
+                    return;
+                }
+
+                const functionName = document.getElementById('functionName').value;
+                const tokenAddress = document.getElementById('tokenAddress').value;
+                const amountIn = document.getElementById('amountIn').value;
+
+                showInfo('Отправка транзакции...');
+
+                let tx;
+                if (functionName === 'swapStableTokens') {
+                    tx = await contract.swapStableTokens(tokenAddress, amountIn);
+                }
+
+                showInfo(`Транзакция отправлена: ${tx.hash}<br>Ожидание подтверждения...`);
+                const receipt = await tx.wait();
+                
+                showSuccess(`
+                    <strong>✅ Транзакция успешна!</strong><br>
+                    TX Hash: ${receipt.transactionHash}<br>
+                    Block: ${receipt.blockNumber}<br>
+                    Gas Used: ${receipt.gasUsed.toString()}
+                `);
+            } catch (error) {
+                const reason = parseRevertReason(error);
+                showError(`
+                    <strong>❌ Транзакция отклонена!</strong><br>
+                    <strong>Причина (из require):</strong> ${reason}<br>
+                    <div class="error-details">
+                        <strong>Полная ошибка:</strong><br>
+                        ${error.message}
+                    </div>
+                `);
+            }
+        }
+
+        function parseRevertReason(error) {
+            // Пытаемся извлечь reason из разных форматов ошибок
+            if (error.reason) {
+                return error.reason;
+            }
+            
+            if (error.data && error.data.message) {
+                const match = error.data.message.match(/revert (.+)/);
+                if (match) {
+                    return match[1];
+                }
+            }
+            
+            if (error.error && error.error.data) {
+                try {
+                    // Декодируем ошибку из hex
+                    const reason = ethers.utils.toUtf8String('0x' + error.error.data.substr(138));
+                    return reason;
+                } catch (e) {}
+            }
+
+            // Проверяем строку ошибки на наличие стандартных require сообщений
+            const errorString = error.toString();
+            
+            // Список известных ошибок из контракта
+            const knownErrors = [
+                'Amount must be greater than 0',
+                'Token not allowed',
+                'Main token address must be set first',
+                'No tokens received',
+                'Insufficient main token balance',
+                'Failed to send BNB',
+                'Use swapStableTokens for stablecoins',
+                'Router address not set',
+                'USDT address not set',
+                'Swap failed',
+                'No USDT received',
+                'Main token amount is zero'
+            ];
+
+            for (const knownError of knownErrors) {
+                if (errorString.includes(knownError)) {
+                    return knownError;
+                }
+            }
+            
+            return 'Неизвестная ошибка (см. детали ниже)';
+        }
+
+        function showError(message) {
+            document.getElementById('result').innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showSuccess(message) {
+            document.getElementById('result').innerHTML = `<div class="success">${message}</div>`;
+        }
+
+        function showInfo(message) {
+            document.getElementById('result').innerHTML = `<div class="info">${message}</div>`;
+        }
+
+        // Автоподключение при загрузке
+        window.addEventListener('load', () => {
+            if (window.ethereum) {
+                connectWallet();
+            }
+        });
+    </script>
+</body>
+</html>
