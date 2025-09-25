@@ -162,8 +162,8 @@
                     <div class="col-md-4 mb-3">
                         <label class="form-label fw-bold">Network</label>
                         <select id="networkSelect" class="form-select">
-                            <option value="97">BSC Testnet</option>
                             <option value="56">BSC Mainnet</option>
+                            <option value="97">BSC Testnet</option>
                             <option value="31337">Hardhat (Local)</option>
                         </select>
                     </div>
@@ -241,7 +241,7 @@
                 name: 'BSC Mainnet',
                 rpc: 'https://bsc-dataseed.binance.org/',
                 explorer: 'https://bscscan.com',
-                deploymentPath: 'mainnet'
+                deploymentPath: 'bscMainnet'
             },
             '97': {
                 name: 'BSC Testnet',
@@ -325,8 +325,8 @@
                         contractSelect.addEventListener('change', handleContractChange);
                     }
                     
-                    // Load contracts for default network
-                    await loadContracts('97');
+                    // Load contracts for default network (BSC Mainnet)
+                    await loadContracts('56');
                     
                     // Check if already connected
                     const accounts = await web3.eth.getAccounts();

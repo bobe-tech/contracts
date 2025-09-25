@@ -41,6 +41,8 @@ contract SwapContract is Initializable, AccessControlUpgradeable, ReentrancyGuar
 
     event TokensPurchased(address indexed user, address tokenIn, uint256 tokenInAmount, uint256 usdtValue, uint256 mainTokenAmount);
 
+    event TestModeUpdated(bool enabled);
+
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();
@@ -211,5 +213,9 @@ contract SwapContract is Initializable, AccessControlUpgradeable, ReentrancyGuar
         IERC20(mainTokenAddress).safeTransfer(msg.sender, mainTokenAmount);
 
         emit TokensPurchased(msg.sender, tokenIn, actualAmountIn, usdtReceived, mainTokenAmount);
+    }
+
+    function setTestMode(bool enabled) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        emit TestModeUpdated(enabled);
     }
 }

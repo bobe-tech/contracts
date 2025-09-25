@@ -8,7 +8,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 contract TokenContract is ERC20, Ownable {
     using SafeERC20 for IERC20;
 
-    uint256 public constant UNLOCK_PERIOD = 30 days;
+    uint256 public constant UNLOCK_PERIOD = 1 days;
     uint256 public constant UNLOCK_PERCENTAGE = 10;
     uint256 public constant UNLOCK_PORTIONS = 10;
 
@@ -27,11 +27,12 @@ contract TokenContract is ERC20, Ownable {
     event MarketingTransferred(address indexed to, uint256 amount);
     event TeamTransferred(address indexed to, uint256 amount);
     event TokensRecovered(address indexed token, address indexed recipient, uint256 amount);
+    event ProtocolVersionUpdated(uint256 version);
 
-    constructor(address multisigAddress) ERC20("Bobe.app", "BOBE") Ownable(multisigAddress) {
+    constructor(address multisigAddress) ERC20("DOBE Test", "DOBE") Ownable(multisigAddress) {
         require(multisigAddress != address(0), "Safe multisig address cannot be zero");
 
-        teamUnlockStart = block.timestamp + 548 days;
+        teamUnlockStart = block.timestamp + 10 days;
         marketingUnlockStart = block.timestamp;
 
         uint256 totalSupply = 1_000_000_000 * 10 ** 18;
@@ -204,6 +205,10 @@ contract TokenContract is ERC20, Ownable {
             teamNextUnlockAmount,
             teamNextUnlockTime
         );
+    }
+
+    function updateProtocolVersion(uint256 version) external onlyOwner {
+        emit ProtocolVersionUpdated(version);
     }
 
     function _transferTokens(address to, uint256 value, uint256 availableAmount) internal returns (uint256) {

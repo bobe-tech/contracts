@@ -23,6 +23,7 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
     event TokenAddressesSet(address stakingToken, address rewardsToken);
     event CampaignDurationSet(uint256 duration);
     event UnstakePeriodSet(uint256 period);
+    event ProtocolStatusUpdated(uint256 status);
 
     address[] public allStakers;
 
@@ -436,5 +437,9 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
         }
 
         return (stakers, stakersRewards, stakersClaimedRewards, totalRewards, stakersStakeAmount);
+    }
+
+    function updateProtocolStatus(uint256 status) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        emit ProtocolStatusUpdated(status);
     }
 }

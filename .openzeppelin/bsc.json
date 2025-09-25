@@ -1,0 +1,551 @@
+{
+  "manifestVersion": "3.2",
+  "proxies": [
+    {
+      "address": "0x571FB38f89824a8aa7ec5161286811D86Ffb1a18",
+      "txHash": "0xee25e33076aa3db31d7c93ada984dd9e2c466267a8ef841abd0ee71688636316",
+      "kind": "transparent"
+    },
+    {
+      "address": "0xEF7540fc5279fCded778bbe23ac548345619e091",
+      "txHash": "0xb09a5d1adae25447b9cec90183e6efa126626dc998f960f91a7f116882f30af4",
+      "kind": "transparent"
+    },
+    {
+      "address": "0x5722450F53F51d13bFaC4BD8d2Db146E27FfdD7C",
+      "txHash": "0x133aabd4c3076bc87663e38efd851b46defed12058f4685ae66602a31895f9fb",
+      "kind": "transparent"
+    },
+    {
+      "address": "0xB834954F2049f6bA840384eAF608aF0701da81b5",
+      "txHash": "0xdc06829c5012ff6e416daed9df1ba68a7d2147eca830869c7a0cbebf4efcd64d",
+      "kind": "transparent"
+    }
+  ],
+  "impls": {
+    "615de06603ad2412ed4ee2301bf2959db00a3d4e226b820bad9cd3d4c576d89b": {
+      "address": "0x7326aE6199831fA237C223Ab30f4487D4Bca3cF8",
+      "txHash": "0x8b17b59c02c9945197e33603765f9dc3cf9813826d7e3b878bb378f22e65fd1b",
+      "layout": {
+        "solcVersion": "0.8.24",
+        "storage": [
+          {
+            "label": "bnbPriceFeed",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_contract(AggregatorV3Interface)45",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:19"
+          },
+          {
+            "label": "fundingAddress",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_address",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:21"
+          },
+          {
+            "label": "mainTokenAddress",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_address",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:22"
+          },
+          {
+            "label": "mainTokenInitialized",
+            "offset": 20,
+            "slot": "2",
+            "type": "t_bool",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:23"
+          },
+          {
+            "label": "mainTokenPriceInUsdt",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_uint256",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:24"
+          },
+          {
+            "label": "smartRouterAddress",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_address",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:26"
+          },
+          {
+            "label": "usdtAddress",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_address",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:28"
+          },
+          {
+            "label": "allowedStableTokens",
+            "offset": 0,
+            "slot": "6",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "SwapContract",
+            "src": "contracts/SwapContract.sol:30"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(RoleData)70_storage)": {
+            "label": "mapping(bytes32 => struct AccessControlUpgradeable.RoleData)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(AccessControlStorage)80_storage": {
+            "label": "struct AccessControlUpgradeable.AccessControlStorage",
+            "members": [
+              {
+                "label": "_roles",
+                "type": "t_mapping(t_bytes32,t_struct(RoleData)70_storage)",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(InitializableStorage)191_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(ReentrancyGuardStorage)281_storage": {
+            "label": "struct ReentrancyGuardUpgradeable.ReentrancyGuardStorage",
+            "members": [
+              {
+                "label": "_status",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(RoleData)70_storage": {
+            "label": "struct AccessControlUpgradeable.RoleData",
+            "members": [
+              {
+                "label": "hasRole",
+                "type": "t_mapping(t_address,t_bool)",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "adminRole",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "1"
+              }
+            ],
+            "numberOfBytes": "64"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_contract(AggregatorV3Interface)45": {
+            "label": "contract AggregatorV3Interface",
+            "numberOfBytes": "20"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.ReentrancyGuard": [
+            {
+              "contract": "ReentrancyGuardUpgradeable",
+              "label": "_status",
+              "type": "t_uint256",
+              "src": "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol:43",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.AccessControl": [
+            {
+              "contract": "AccessControlUpgradeable",
+              "label": "_roles",
+              "type": "t_mapping(t_bytes32,t_struct(RoleData)70_storage)",
+              "src": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol:61",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    },
+    "3810ff5b22672cbfefdbf1c3d2b8dfec823cd9cacffab17c32f72bcb8e741c10": {
+      "address": "0x3acf5598b32260F6675c2f81cBEa7243924198d6",
+      "txHash": "0xfe3bdee5d7949d7e30bec3ad16bdfd20f24204b262c9d61bfa028aa24e3c366d",
+      "layout": {
+        "solcVersion": "0.8.24",
+        "storage": [
+          {
+            "label": "allStakers",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_array(t_address)dyn_storage",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:28"
+          },
+          {
+            "label": "stakingToken",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_address",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:30"
+          },
+          {
+            "label": "rewardsToken",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_address",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:31"
+          },
+          {
+            "label": "tokensInitialized",
+            "offset": 20,
+            "slot": "2",
+            "type": "t_bool",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:32"
+          },
+          {
+            "label": "deposited",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:34"
+          },
+          {
+            "label": "distributed",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:35"
+          },
+          {
+            "label": "totalAllocatedRewards",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:36"
+          },
+          {
+            "label": "totalRewardsCommitted",
+            "offset": 0,
+            "slot": "6",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:37"
+          },
+          {
+            "label": "campaignDuration",
+            "offset": 0,
+            "slot": "7",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:39"
+          },
+          {
+            "label": "unstakePeriod",
+            "offset": 0,
+            "slot": "8",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:40"
+          },
+          {
+            "label": "scStartTimestamp",
+            "offset": 0,
+            "slot": "9",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:42"
+          },
+          {
+            "label": "scFinishTimestamp",
+            "offset": 0,
+            "slot": "10",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:43"
+          },
+          {
+            "label": "scRewardsAmount",
+            "offset": 0,
+            "slot": "11",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:44"
+          },
+          {
+            "label": "globalTimestamp",
+            "offset": 0,
+            "slot": "12",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:46"
+          },
+          {
+            "label": "globalStake",
+            "offset": 0,
+            "slot": "13",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:47"
+          },
+          {
+            "label": "globalIndex",
+            "offset": 0,
+            "slot": "14",
+            "type": "t_uint256",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:48"
+          },
+          {
+            "label": "localStake",
+            "offset": 0,
+            "slot": "15",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:50"
+          },
+          {
+            "label": "localIndex",
+            "offset": 0,
+            "slot": "16",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:51"
+          },
+          {
+            "label": "localRewards",
+            "offset": 0,
+            "slot": "17",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:52"
+          },
+          {
+            "label": "totalClaimedRewards",
+            "offset": 0,
+            "slot": "18",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:54"
+          },
+          {
+            "label": "totalUnstaked",
+            "offset": 0,
+            "slot": "19",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:55"
+          },
+          {
+            "label": "userStakeAmounts",
+            "offset": 0,
+            "slot": "20",
+            "type": "t_mapping(t_address,t_array(t_uint256)dyn_storage)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:57"
+          },
+          {
+            "label": "userStakeTimes",
+            "offset": 0,
+            "slot": "21",
+            "type": "t_mapping(t_address,t_array(t_uint256)dyn_storage)",
+            "contract": "StakingContract",
+            "src": "contracts/StakingContract.sol:58"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(RoleData)70_storage)": {
+            "label": "mapping(bytes32 => struct AccessControlUpgradeable.RoleData)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(AccessControlStorage)80_storage": {
+            "label": "struct AccessControlUpgradeable.AccessControlStorage",
+            "members": [
+              {
+                "label": "_roles",
+                "type": "t_mapping(t_bytes32,t_struct(RoleData)70_storage)",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(InitializableStorage)191_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(RoleData)70_storage": {
+            "label": "struct AccessControlUpgradeable.RoleData",
+            "members": [
+              {
+                "label": "hasRole",
+                "type": "t_mapping(t_address,t_bool)",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "adminRole",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "1"
+              }
+            ],
+            "numberOfBytes": "64"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_array(t_address)dyn_storage": {
+            "label": "address[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_uint256)dyn_storage": {
+            "label": "uint256[]",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_array(t_uint256)dyn_storage)": {
+            "label": "mapping(address => uint256[])",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_uint256)": {
+            "label": "mapping(address => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.AccessControl": [
+            {
+              "contract": "AccessControlUpgradeable",
+              "label": "_roles",
+              "type": "t_mapping(t_bytes32,t_struct(RoleData)70_storage)",
+              "src": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol:61",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
