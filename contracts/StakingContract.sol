@@ -34,7 +34,6 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
 
     uint256 public deposited;
     uint256 public distributed;
-    uint256 public totalAllocatedRewards;
     uint256 public totalRewardsCommitted;
 
     uint256 public campaignDuration;
@@ -74,7 +73,6 @@ contract StakingContract is Initializable, AccessControlUpgradeable {
         campaignDuration = 23 hours + 58 minutes;
         unstakePeriod = 0 days;
         tokensInitialized = false;
-        totalAllocatedRewards = 0;
         totalRewardsCommitted = 0;
         totalActiveStakers = 0;
     }
