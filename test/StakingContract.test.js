@@ -889,8 +889,8 @@ describe("StakingContract", function () {
       expect(globalStats[0]).to.equal(ethers.parseEther("1500")); // totalStaked (1000 + 500)
       expect(globalStats[1]).to.equal(2); // totalStakers (2 users)
       expect(globalStats[2]).to.equal(2); // activeStakers (both are active)
-      expect(globalStats[3]).to.be.gte(0); // totalDistributed (likely 0 if no rewards claimed yet)
-      expect(globalStats[4]).to.be.gt(0); // availableBank (should be positive)
+      expect(globalStats[3]).to.equal(ethers.parseEther("5000")); // totalDistributed = totalRewardsCommitted
+      expect(globalStats[4]).to.equal(ethers.parseEther("5000")); // availableBank = deposited (10000) - totalRewardsCommitted (5000)
       expect(globalStats[5]).to.equal(ethers.parseEther("5000")); // currentCampaignRewards
       expect(globalStats[6]).to.be.gt(0); // campaignStart (should be set)
       expect(globalStats[7]).to.be.gt(0); // campaignEnd (should be set)
@@ -973,30 +973,32 @@ describe("StakingContract", function () {
         .to.be.revertedWith("Addresses array cannot be empty");
     });
     
-    it("Should correctly update available rewards when users stake and claim", async function () {
+    it("Should correctly track available bank through getGlobalStats", async function () {
       // Move time forward to accrue rewards
       await ethers.provider.send("evm_increaseTime", [24 * 60 * 60]); // 1 day
       await ethers.provider.send("evm_mine");
-      
-      // Check if campaign is active
-      if (await isActiveCampaign()) {
-        // Get initial available rewards
-        const [initialDistributed, initialAvailable] = await stakingContract.getAvailableRewards();
-        
-        // User claims rewards
-        await stakingContract.connect(user).claimRewards();
-        
-        // Get updated available rewards
-        const [updatedDistributed, updatedAvailable] = await stakingContract.getAvailableRewards();
-        
-        // After claiming, distributed rewards should be at least as much as before
-        expect(updatedDistributed).to.be.gte(initialDistributed);
-      } else {
-        // If no active campaign, just check that the function doesn't revert
-        const [distributed, available] = await stakingContract.getAvailableRewards();
-        expect(distributed).to.be.gte(0);
-        expect(available).to.be.gte(0);
-      }
+
+      // Get initial global stats
+      const initialStats = await stakingContract.getGlobalStats();
+      const initialDistributed = initialStats[3]; // totalDistributed = totalRewardsCommitted
+      const initialAvailable = initialStats[4]; // availableBank = deposited - totalRewardsCommitted
+
+      // Verify initial values
+      expect(initialDistributed).to.equal(ethers.parseEther("5000")); // Campaign was announced with 5000
+      expect(initialAvailable).to.equal(ethers.parseEther("5000")); // 10000 deposited - 5000 committed
+
+      // User claims rewards
+      await stakingContract.connect(user).claimRewards();
+
+      // Get updated global stats
+      const updatedStats = await stakingContract.getGlobalStats();
+      const updatedDistributed = updatedStats[3];
+      const updatedAvailable = updatedStats[4];
+
+      // Claiming rewards doesn't change totalDistributed or availableBank
+      // Because they represent committed amounts, not claimed amounts
+      expect(updatedDistributed).to.equal(initialDistributed);
+      expect(updatedAvailable).to.equal(initialAvailable);
     });
     
     it("Should handle complete staking and rewards cycle", async function () {
@@ -1034,9 +1036,139 @@ describe("StakingContract", function () {
       expect(finalStats[2]).to.equal(pendingRewards); // totalClaimedUsdt
       expect(finalStats[7]).to.equal(ethers.parseEther("1000")); // totalUnstakedAmount
     });
+
+    it("Should correctly track totalActiveStakers when users stake and unstake", async function () {
+      // Initial state - 2 users already staked in beforeEach
+      expect(await stakingContract.totalActiveStakers()).to.equal(2);
+
+      // Get third user
+      const [, , , , user3] = await ethers.getSigners();
+      await stakingToken.mint(user3.address, ethers.parseEther("10000"));
+      await stakingToken.connect(user3).approve(await stakingContract.getAddress(), ethers.parseEther("10000"));
+
+      // User3 stakes (should increase counter)
+      await stakingContract.connect(user3).stake(ethers.parseEther("300"));
+      expect(await stakingContract.totalActiveStakers()).to.equal(3);
+
+      // User1 stakes more (should NOT increase counter - already active)
+      await stakingContract.connect(user).stake(ethers.parseEther("500"));
+      expect(await stakingContract.totalActiveStakers()).to.equal(3);
+
+      // Fast forward past unstake period
+      const unstakePeriod = await stakingContract.unstakePeriod();
+      await ethers.provider.send("evm_increaseTime", [Number(unstakePeriod) + 60]);
+      await ethers.provider.send("evm_mine");
+
+      // User1 unstakes partially (should NOT decrease counter - still has stake)
+      await stakingContract.connect(user).unstake(ethers.parseEther("500"));
+      expect(await stakingContract.totalActiveStakers()).to.equal(3);
+      expect(await stakingContract.localStake(user.address)).to.equal(ethers.parseEther("1000"));
+
+      // User1 unstakes completely (should decrease counter)
+      await stakingContract.connect(user).unstake(ethers.parseEther("1000"));
+      expect(await stakingContract.totalActiveStakers()).to.equal(2);
+      expect(await stakingContract.localStake(user.address)).to.equal(0);
+
+      // User1 stakes again (should increase counter - was inactive)
+      await stakingContract.connect(user).stake(ethers.parseEther("100"));
+      expect(await stakingContract.totalActiveStakers()).to.equal(3);
+
+      // User1 should NOT be added to allStakers again
+      const globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[1]).to.equal(3); // totalStakers (user, user2, user3)
+      expect(globalStats[2]).to.equal(3); // activeStakers (all 3 are active)
+    });
   });
-  
+
   describe("Multi-Campaign Behavior", function () {
+    it("Should correctly track totalDistributed and availableBank across multiple campaigns", async function () {
+      // First deposit
+      await rewardsToken.connect(admin).approve(await stakingContract.getAddress(), ethers.parseEther("30000"));
+      await stakingContract.connect(admin).deposit(ethers.parseEther("30000"));
+
+      // Check initial state
+      let globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[3]).to.equal(0); // totalDistributed = 0 (no campaigns yet)
+      expect(globalStats[4]).to.equal(ethers.parseEther("30000")); // availableBank = 30000
+
+      // First campaign with 5000 rewards
+      await stakingContract.connect(admin).announce(ethers.parseEther("5000"));
+      globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[3]).to.equal(ethers.parseEther("5000")); // totalDistributed = totalRewardsCommitted = 0 + 5000
+      expect(globalStats[4]).to.equal(ethers.parseEther("25000")); // availableBank = 25000
+
+      // Fast forward to end of first campaign
+      const campaignDuration = await stakingContract.campaignDuration();
+      await ethers.provider.send("evm_increaseTime", [Number(campaignDuration) + 60]);
+      await ethers.provider.send("evm_mine");
+
+      // Values remain the same after campaign ends (totalRewardsCommitted doesn't change)
+      globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[3]).to.equal(ethers.parseEther("5000")); // totalDistributed still 5000
+      expect(globalStats[4]).to.equal(ethers.parseEther("25000")); // availableBank still 25000
+
+      // Second campaign with 10000 rewards
+      // totalRewardsCommitted = distributed + rewardsAmount
+      // Since there are no stakers, distributed is still 0, so:
+      // totalRewardsCommitted = 0 + 10000 = 10000 (NOT 15000!)
+      await stakingContract.connect(admin).announce(ethers.parseEther("10000"));
+      globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[3]).to.equal(ethers.parseEther("10000")); // totalDistributed = 0 + 10000
+      expect(globalStats[4]).to.equal(ethers.parseEther("20000")); // availableBank = 30000 - 10000
+
+      // Fast forward to end of second campaign
+      await ethers.provider.send("evm_increaseTime", [Number(campaignDuration) + 60]);
+      await ethers.provider.send("evm_mine");
+
+      // Third campaign with 15000 rewards
+      await stakingContract.connect(admin).announce(ethers.parseEther("15000"));
+      globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[3]).to.equal(ethers.parseEther("15000")); // totalDistributed = 0 + 15000
+      expect(globalStats[4]).to.equal(ethers.parseEther("15000")); // availableBank = 30000 - 15000
+
+      // Now add a staker during the third campaign
+      await stakingToken.connect(user).approve(await stakingContract.getAddress(), ethers.parseEther("1100"));
+      await stakingContract.connect(user).stake(ethers.parseEther("1000"));
+
+      // After first stake, distributed is still 0 because there was no stake before
+      let distributedValue = await stakingContract.distributed();
+      expect(distributedValue).to.equal(0);
+
+      // Move time forward to distribute some rewards
+      await ethers.provider.send("evm_increaseTime", [Number(campaignDuration) / 2]);
+      await ethers.provider.send("evm_mine");
+
+      // Make another action to trigger _updateGlobalIndex and update distributed
+      await stakingContract.connect(user).stake(ethers.parseEther("100"));
+
+      // Now distributed should have increased (rewards distributed during time period with active stake)
+      distributedValue = await stakingContract.distributed();
+      expect(distributedValue).to.be.gt(0); // Some rewards have been distributed now
+
+      // Fast forward to end of third campaign
+      await ethers.provider.send("evm_increaseTime", [Number(campaignDuration) / 2 + 60]);
+      await ethers.provider.send("evm_mine");
+
+      // User claims rewards to trigger _updateGlobalIndex and finalize distributed
+      await stakingContract.connect(user).claimRewards();
+
+      // Now distributed should be close to 15000 (all rewards from campaign 3)
+      const finalDistributed = await stakingContract.distributed();
+      expect(finalDistributed).to.be.closeTo(ethers.parseEther("15000"), ethers.parseEther("1"));
+
+      // Deposit more for fourth campaign
+      await rewardsToken.connect(admin).approve(await stakingContract.getAddress(), ethers.parseEther("10000"));
+      await stakingContract.connect(admin).deposit(ethers.parseEther("10000"));
+
+      // Fourth campaign with 10000 rewards
+      // Now totalRewardsCommitted = distributed + rewardsAmount
+      // distributed ≈ 15000, so totalRewardsCommitted ≈ 15000 + 10000 = 25000
+      await stakingContract.connect(admin).announce(ethers.parseEther("10000"));
+      globalStats = await stakingContract.getGlobalStats();
+      expect(globalStats[3]).to.be.closeTo(ethers.parseEther("25000"), ethers.parseEther("1")); // totalDistributed ≈ 25000
+      expect(globalStats[4]).to.be.closeTo(ethers.parseEther("15000"), ethers.parseEther("1")); // availableBank ≈ 40000 - 25000
+    });
+
     it("Should correctly handle multiple sequential campaigns", async function () {
       // First deposit and campaign
       await rewardsToken.connect(admin).approve(await stakingContract.getAddress(), ethers.parseEther("20000"));
