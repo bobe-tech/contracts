@@ -36,8 +36,7 @@ describe("SwapContract V2 -> V3 upgrade (setMainTokenPrice)", function () {
     mockRouter = await MockPancakeRouter.deploy(await mockUSDT.getAddress());
     await mockRouter.deploymentTransaction().wait();
 
-    // Deploy V1 via proxy, then upgrade to V2 — reproduce the real on-chain state
-    // (dev/stage/prod are all already on V2 before this upgrade).
+    // Deploy V1 via proxy, then upgrade to V2 — reproduce the on-chain history.
     const SwapContract = await ethers.getContractFactory("SwapContract");
     swapContract = await upgrades.deployProxy(
       SwapContract,

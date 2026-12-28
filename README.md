@@ -41,6 +41,9 @@ npx hardhat test test/TokenContract.test.js
 npx hardhat test test/SwapContract.test.js
 npx hardhat test test/StakingContract.test.js
 
+# Run SwapContract upgrade tests (V1 -> V2 -> V3 -> V4)
+npx hardhat test test/SwapContractUpgrade.test.js test/SwapContractV2.test.js test/SwapContractV3Upgrade.test.js test/SwapContractV4.test.js
+
 # Run tests with gas reporting
 REPORT_GAS=true npx hardhat test
 ```
@@ -69,7 +72,7 @@ An ERC20 token with additional distribution and vesting mechanics.
 - `recoverTokens`: Allows recovery of tokens sent to the contract accidentally
 - `teamUnlockIn`: Shows remaining time until team tokens unlock
 
-### 2. SwapContract → SwapContractV3 (Token Purchase)
+### 2. SwapContract → SwapContractV4 (Token Purchase)
 
 An upgradeable contract (transparent proxy) for purchasing the main token using various payment methods.
 
@@ -80,6 +83,7 @@ An upgradeable contract (transparent proxy) for purchasing the main token using 
 - Custom token swap support through PancakeSwap Router
 - **V2: Recipient-aware swaps** — buy tokens on behalf of another address
 - **V3: Configurable main token price** — admin can update the token price on-chain
+- **V4: Pausable swaps** — all swap functions can be paused; admin functions keep working
 
 **Main Functions (V1, preserved):**
 - `swapNativeToken`: Purchase tokens with BNB (recipient = caller)
@@ -94,11 +98,15 @@ An upgradeable contract (transparent proxy) for purchasing the main token using 
 **Functions (V3):**
 - `setMainTokenPrice(newPrice)`: Update the main token price in USDT (18 decimals); admin-only, emits `MainTokenPriceUpdated`
 
+**Functions (V4):**
+- `pause()`: Pause all six swap functions; requires `PAUSER_ROLE`, emits `Paused`
+- `unpause()`: Resume swaps; requires `DEFAULT_ADMIN_ROLE`, emits `Unpaused`
+- `paused()`: Whether swaps are paused; swaps revert with `EnforcedPause` while paused
+
 **Admin Functions:**
 - `allowStableToken` / `disallowStableToken`: Manage supported stablecoins
 - `setUsdtAddress`, `setBnbPriceFeed`, `setSmartRouterAddress`, `setFundingAddress`
 - `setMainTokenAddress`: Set main token (one-time)
-- `setMainTokenPrice`: Update the main token price (V3)
 
 ### 3. StakingContract (Staking Mechanism)
 
@@ -106,7 +114,7 @@ A staking contract with reward distribution mechanics.
 
 **Key Features:**
 - Flexible campaign duration
-- Custom unstake period (default: 365 days)
+- Custom unstake period (default: 0 days, configurable up to 365)
 - Dynamic reward calculation
 - Multiple staking positions per user
 
